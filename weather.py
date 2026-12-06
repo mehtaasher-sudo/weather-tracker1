@@ -108,4 +108,8 @@ log_df = pd.DataFrame({
 })
 
 log_file = "daily_log.csv"
+<<<<<<< HEAD
 log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
+=======
+log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
+>>>>>>> cd7dc73aa74ef1877309e45e1b3e374ee2a9bf58
