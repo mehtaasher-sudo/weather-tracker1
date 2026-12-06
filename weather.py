@@ -2,15 +2,15 @@ import requests
 import pandas as pd
 import os
 from datetime import date
-# My camping location
+
 LATITUDE = 37.8651
 LONGITUDE = -119.5383
 LOCATION_NAME = "Yosemite"
 
-# Camping month and day range
 CAMP_MONTH = 11
 CAMP_START_DAY = 23
 CAMP_END_DAY = 30
+
 def get_historical_weather(lat, lon, start_date, end_date):
     url = "https://archive-api.open-meteo.com/v1/archive"
     params = {
@@ -35,10 +35,21 @@ def get_forecast(lat, lon):
     }
     response = requests.get(url, params=params)
     return response.json()
+
+def get_current_weather(lat, lon):
+    url = "https://api.open-meteo.com/v1/forecast"
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "current": "temperature_2m",
+        "timezone": "America/Los_Angeles"
+    }
+    response = requests.get(url, params=params)
+    return response.json()
+
 today = date.today()
 current_year = today.year
 
-# Collect historical data for the last 5 years
 all_data = []
 
 for year in range(current_year - 5, current_year):
@@ -47,7 +58,7 @@ for year in range(current_year - 5, current_year):
     data = get_historical_weather(LATITUDE, LONGITUDE, start, end)
     all_data.append(data)
     print(f"Fetched data for {year}")
-# Convert to DataFrames and combine
+
 dfs = []
 for year_data in all_data:
     df = pd.DataFrame({
@@ -59,7 +70,6 @@ for year_data in all_data:
 
 historical_df = pd.concat(dfs, ignore_index=True)
 
-# Get the 7-day forecast
 forecast_data = get_forecast(LATITUDE, LONGITUDE)
 forecast_df = pd.DataFrame({
     "date": forecast_data["daily"]["time"],
@@ -67,7 +77,6 @@ forecast_df = pd.DataFrame({
     "min_temp": forecast_data["daily"]["temperature_2m_min"]
 })
 
-# Results
 print(f"Weather analysis for {LOCATION_NAME}")
 print("=" * 40)
 
@@ -79,12 +88,16 @@ print(f"Average Low: {historical_df['min_temp'].mean():.1f}°C")
 print("\n--- 7-Day Forecast ---")
 print(forecast_df)
 
+<<<<<<< HEAD
 
 # Save to CSV
+=======
+>>>>>>> 601d23bb64f844f2df7f8c4682fe2e71c521ffa1
 historical_df.to_csv("historical_weather.csv", index=False)
 forecast_df.to_csv("forecast_weather.csv", index=False)
 print("\nData saved to CSV files.")
 
+<<<<<<< HEAD
 # Fetch the current 2m temperature right now at (lat, lon) in the America/Los_Angeles timezone.
 def get_current_weather(lat, lon):
     url = "https://api.open-meteo.com/v1/forecast"
@@ -97,6 +110,8 @@ def get_current_weather(lat, lon):
     response = requests.get(url, params=params)
     return response.json()
 
+=======
+>>>>>>> 601d23bb64f844f2df7f8c4682fe2e71c521ffa1
 current_data = get_current_weather(LATITUDE, LONGITUDE)
 current_temp = current_data["current"]["temperature_2m"]
 current_time = current_data["current"]["time"]
@@ -107,8 +122,17 @@ temp_f = round(temp_c * 9 / 5 + 32, 1)
 log_df = pd.DataFrame({
     "date": [str(today)],
     "time": [current_time],
+<<<<<<< HEAD
     "temperature_2m": [current_temp],
     "temp_f": [temp_f]
 })
 log_file = "daily_log.csv"
 log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
+=======
+    "temperature_2m": [temp_c],
+    "temp_f": [temp_f]
+})
+
+log_file = "daily_log.csv"
+log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
+>>>>>>> 601d23bb64f844f2df7f8c4682fe2e71c521ffa1
