@@ -1,8 +1,5 @@
 import os
-os.environ['MPLBACKEND'] = 'Agg'
-import matplotlib
-import matplotlib.pyplot as plt
-import matplotlib.dates as mdates
+import plotly.graph_objects as go
 import requests
 import pandas as pd
 from datetime import date
@@ -113,67 +110,28 @@ log_df = pd.DataFrame({
 log_file = "daily_log.csv"
 log_df.to_csv(log_file, mode='a', header=not os.path.isfile(log_file), index=False)
 
-def generate_dashboard():
-    df = pd.read_csv("daily_log.csv", skipinitialspace=True)
-    df["datetime"] = pd.to_datetime(df["time"])
-    df = df.sort_values("datetime")
-
-    fig, ax = plt.subplots(figsize=(10, 5))
-    ax.plot(
-        df["datetime"],
-        df["temp_f"],
-        color="steelblue",
-        linewidth=2,
-        marker="o",
-        markersize=5,
-        label="Temp (°F)"
-    )
-
+def generate_dashboard(df):
     max_idx = df["temp_f"].idxmax()
     min_idx = df["temp_f"].idxmin()
 
-    ax.scatter(
-        df.loc[max_idx, "datetime"],
-        df.loc[max_idx, "temp_f"],
-        color="red",
-        zorder=5,
-        label=f"Max: {df.loc[max_idx, 'temp_f']}°F"
+    fig = go.Figure()
+    fig.add_scatter(x=df["datetime"], y=df["temp_f"], mode="lines+markers", name="Temp (F)")
+    fig.add_scatter(
+        x=[df.loc[max_idx, "datetime"]], y=[df.loc[max_idx, "temp_f"]],
+        mode="markers+text", marker=dict(color="red", size=14, symbol="star"),
+        text=[f"Max: {round(df.loc[max_idx, 'temp_f'], 1)}F"],
+        textposition="top right", name="Max"
     )
-
-    ax.scatter(
-        df.loc[min_idx, "datetime"],
-        df.loc[min_idx, "temp_f"],
-        color="blue",
-        zorder=5,
-        label=f"Min: {df.loc[min_idx, 'temp_f']}°F"
+    fig.add_scatter(
+        x=[df.loc[min_idx, "datetime"]], y=[df.loc[min_idx, "temp_f"]],
+        mode="markers+text", marker=dict(color="royalblue", size=14, symbol="star"),
+        text=[f"Min: {round(df.loc[min_idx, 'temp_f'], 1)}F"],
+        textposition="bottom right", name="Min"
     )
+    fig.write_html("dashboard.html", include_plotlyjs="cdn")
+    print("Dashboard saved to dashboard.html")
 
-    ax.annotate(
-        f"Max: {df.loc[max_idx, 'temp_f']}°F",
-        xy=(df.loc[max_idx, "datetime"], df.loc[max_idx, "temp_f"]),
-        xytext=(10, 10),
-        textcoords="offset points",
-        color="red",
-        fontsize=9
-    )
-
-    ax.annotate(
-        f"Min: {df.loc[min_idx, 'temp_f']}°F",
-        xy=(df.loc[min_idx, "datetime"], df.loc[min_idx, "temp_f"]),
-        xytext=(10, -15),
-        textcoords="offset points",
-        color="blue",
-        fontsize=9
-    )
-
-    ax.set_ylim(df["temp_f"].min() - 5, df["temp_f"].max() + 8)
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%m/%d %H:%M"))
-    plt.xticks(rotation=45)
-    ax.set_title("My City Temperature Dashboard")
-    ax.set_ylabel("Temperature (°F)")
-    ax.legend()
-    plt.tight_layout()
-    plt.savefig("dashboard.png", dpi=150)
-    plt.close()
-
-generate_dashboard()
+dashboard_df = pd.read_csv("daily_log.csv", skipinitialspace=True)
+dashboard_df["datetime"] = pd.to_datetime(dashboard_df["time"])
+dashboard_df = dashboard_df.sort_values("datetime")
+generate_dashboard(dashboard_df)
